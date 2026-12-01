@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2A4A">
+<title>Carnet de Salud · Francis Aaron Ticona Sandoval</title>
+
+<style>
+  /* ============================================================
+     PALETA
+     Azul oscuro  ->  identidad visual y títulos
+     Rojo         ->  ÚNICAMENTE alertas médicas importantes
+     Blanco/gris  ->  fondo y legibilidad
+     ============================================================ */
+  :root{
+    --azul-900:#0B2A4A;
+    --azul-700:#14497E;
+    --azul-100:#E8F0F9;
+    --azul-borde:#D3E2F3;
+
+    --rojo-700:#C62828;
+    --rojo-100:#FDECEC;
+    --rojo-borde:#F1C7C7;
+
+    --texto:#12212E;
+    --texto-suave:#5A6B7C;
+    --fondo:#F4F6F9;
+    --borde:#E1E7EF;
+    --radio:16px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif;
+    background:var(--fondo);
+    color:var(--texto);
+    line-height:1.45;
+    padding:16px;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Contenedor tipo tarjeta (se adapta a celular y escritorio) */
+  .carnet{
+    width:100%;
+    max-width:460px;
+    background:#fff;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 8px 28px rgba(11,42,74,.12), 0 1px 3px rgba(11,42,74,.07);
+  }
+
+  /* ============================================================
+     CABECERA  (foto + nombre + DNI)
+     ============================================================ */
+  .cabecera{
+    background:linear-gradient(160deg, var(--azul-900) 0%, var(--azul-700) 100%);
+    color:#fff;
+    padding:18px 20px 24px;
+  }
+
+  .cabecera__marca{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:.7rem;
+    font-weight:800;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.70);
+    margin-bottom:18px;
+  }
+  .cabecera__marca svg{ width:17px; height:17px; }
+
+  .perfil{
+    display:flex;
+    align-items:center;
+    gap:15px;
+  }
+
+  .foto{
+    position:relative;
+    flex:0 0 auto;
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    overflow:hidden;
+    background:rgba(255,255,255,.15);
+    border:3px solid rgba(255,255,255,.85);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .foto img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .foto__fallback{
+    display:none;              /* se activa si la foto no carga */
+    position:absolute;
+    inset:0;
+    align-items:center;
+    justify-content:center;
+    background:var(--azul-700);
+    color:#fff;
+    font-size:1.55rem;
+    font-weight:800;
+    letter-spacing:.02em;
+  }
+
+  .nombre{
+    font-size:1.22rem;
+    line-height:1.25;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+
+  .dni{
+    margin-top:9px;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:4px 11px;
+    border-radius:999px;
+    background:rgba(255,255,255,.15);
+    font-size:.85rem;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .dni span{
+    font-size:.66rem;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(255,255,255,.65);
+  }
+
+  /* ============================================================
+     CUERPO
+     ============================================================ */
+  .cuerpo{
+    padding:16px 16px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  /* ---------- Grupo sanguíneo (dato crítico, en azul) ---------- */
+  .sangre{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    background:var(--azul-100);
+    border:1px solid var(--azul-borde);
+    border-radius:var(--radio);
+    padding:14px 16px;
+  }
+  .sangre__icono{
+    flex:0 0 auto;
+    width:30px;
+    height:30px;
+    color:var(--azul-700);
+  }
+  .sangre__texto{ flex:1; min-width:0; }
+  .sangre__label{
+    display:block;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--texto-suave);
+  }
+  .sangre__valor{
+    display:block;
+    font-size:1.18rem;
+    font-weight:800;
+    color:var(--azul-900);
+    letter-spacing:-.01em;
+  }
+  .sangre__badge{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:56px;
+    height:56px;
+    border-radius:14px;
+    background:var(--azul-900);
+    color:#fff;
+    font-size:1.22rem;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+
+  /* ---------- Bloques / secciones ---------- */
+  .bloque{
+    border:1px solid var(--borde);
+    border-radius:var(--radio);
+    overflow:hidden;
+    background:#fff;
+  }
+
+  .bloque__titulo{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 14px 10px;
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--azul-900);
+  }
+  .bloque__titulo svg{
+    width:16px;
+    height:16px;
+    color:var(--azul-700);
+    flex:0 0 auto;
+  }
+
+  /* ---------- Filas de datos ---------- */
+  .dato{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 14px;
+    border-top:1px solid var(--borde);
+    text-decoration:none;
+    color:inherit;
+    transition:background .15s ease;
+  }
+  a.dato:active{ background:var(--azul-100); }
+
+  .dato__icono{
+    flex:0 0 auto;
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    background:var(--azul-100);
+    color:var(--azul-700);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .dato__icono svg{ width:18px; height:18px; }
+
+  .dato__texto{ flex:1; min-width:0; }
+
+  .dato__label{
+    display:block;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--texto-suave);
+  }
+  .dato__valor{
+    display:block;
+    font-size:1rem;
+    font-weight:700;
+    color:var(--texto);
+    word-break:break-word;
+  }
+
+  .dato__flecha{
+    flex:0 0 auto;
+    width:18px;
+    height:18px;
+    color:#9AAABA;
+  }
+
+  /* Chip "Llamar" para el contacto de emergencia */
+  .chip{
+    flex:0 0 auto;
+    padding:7px 13px;
+    border-radius:999px;
+    background:var(--azul-900);
+    color:#fff;
+    font-size:.76rem;
+    font-weight:800;
+    letter-spacing:.03em;
+  }
+
+  /* ---------- Alerta médica (único uso del rojo) ---------- */
+  .bloque--alerta{
+    background:var(--rojo-100);
+    border-color:var(--rojo-borde);
+  }
+  .bloque--alerta .bloque__titulo{ color:var(--rojo-700); }
+  .bloque--alerta .bloque__titulo svg{ color:var(--rojo-700); }
+
+  .alerta__cuerpo{
+    padding:0 14px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .alerta__item{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:.93rem;
+    font-weight:600;
+    color:#7E1F1F;
+  }
+  .alerta__item svg{
+    width:16px;
+    height:16px;
+    flex:0 0 auto;
+    margin-top:3px;
+    color:var(--rojo-700);
+  }
+  .alerta__vacio{
+    font-size:.93rem;
+    font-weight:600;
+    color:#7E1F1F;
+  }
+
+  /* ---------- Botón de mapa ---------- */
+  .boton-mapa{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    margin:0 14px 14px;
+    padding:12px 16px;
+    border-radius:12px;
+    background:var(--azul-900);
+    color:#fff;
+    font-size:.9rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:background .15s ease;
+  }
+  .boton-mapa:active{ background:var(--azul-700); }
+  .boton-mapa svg{ width:18px; height:18px; }
+
+  /* ---------- Pie ---------- */
+  .pie{
+    padding:14px 16px 18px;
+    text-align:center;
+    font-size:.74rem;
+    line-height:1.5;
+    color:var(--texto-suave);
+    border-top:1px solid var(--borde);
+    background:#FBFCFE;
+  }
+  .pie strong{ color:var(--azul-900); }
+
+  /* ---------- Impresión ---------- */
+  @media print{
+    body{ background:#fff; padding:0; display:block; }
+    .carnet{ max-width:100%; border-radius:0; box-shadow:none; }
+  }
+</style>
+</head>
+
+<body>
+
+<main class="carnet">
+
+  <!-- ==========================================================
+       CABECERA: foto, nombre y DNI
+       ========================================================== -->
+  <header class="cabecera">
+
+    <div class="cabecera__marca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <polyline points="9 12 11 14 15 10"/>
+      </svg>
+      Carnet de Salud
+    </div>
+
+    <div class="perfil">
+
+      <!-- La foto debe estar en la misma carpeta que este archivo -->
+      <div class="foto">
+        <img src="FOTO.png"
+             alt="Fotografía de Francis Aaron Ticona Sandoval"
+             onerror="this.remove(); document.getElementById('fotoFallback').style.display='flex';">
+        <span class="foto__fallback" id="fotoFallback" aria-hidden="true">AT</span>
+      </div>
+
+      <div>
+        <h1 class="nombre">Francis Aaron<br>Ticona Sandoval</h1>
+        <p class="dni"><span>DNI</span> 71951132</p>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==========================================================
+       CUERPO
+       ========================================================== -->
+  <div class="cuerpo">
+
+    <!-- ---------- Grupo sanguíneo ---------- -->
+    <section class="sangre" aria-label="Grupo sanguíneo">
+      <svg class="sangre__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.7s5.5 6.1 5.5 10a5.5 5.5 0 0 1-11 0c0-3.9 5.5-10 5.5-10z"/>
+      </svg>
+      <div class="sangre__texto">
+        <span class="sangre__label">Grupo sanguíneo</span>
+        <span class="sangre__valor">O positivo</span>
+      </div>
+      <span class="sangre__badge" aria-hidden="true">O+</span>
+    </section>
+
+    <!-- ---------- ALERTAS MÉDICAS (único bloque en rojo) ----------
+         Si hay alergias o condiciones, reemplaza el <p> por:
+         <p class="alerta__item"><svg .../>Penicilina</p>
+         ------------------------------------------------------------ -->
+    <section class="bloque bloque--alerta" aria-label="Alertas médicas">
+      <h2 class="bloque__titulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Alertas médicas
+      </h2>
+      <div class="alerta__cuerpo">
+        <p class="alerta__vacio">Sin alergias ni condiciones médicas registradas.</p>
+      </div>
+    </section>
+
+    <!-- ---------- Contactos ---------- -->
+    <section class="bloque" aria-label="Contactos">
+      <h2 class="bloque__titulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+        </svg>
+        Contactos
+      </h2>
+
+      <a class="dato" href="tel:+51993932739">
+        <span class="dato__icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+          </svg>
+        </span>
+        <span class="dato__texto">
+          <span class="dato__label">Teléfono personal</span>
+          <span class="dato__valor">993 932 739</span>
+        </span>
+        <svg class="dato__flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </a>
+
+      <a class="dato" href="tel:+51929077818">
+        <span class="dato__icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </span>
+        <span class="dato__texto">
+          <span class="dato__label">Contacto de emergencia</span>
+          <span class="dato__valor">929 077 818</span>
+        </span>
+        <span class="chip">Llamar</span>
+      </a>
+    </section>
+
+    <!-- ---------- Dirección ---------- -->
+    <section class="bloque" aria-label="Dirección">
+      <h2 class="bloque__titulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        Dirección
+      </h2>
+
+      <div class="dato">
+        <span class="dato__icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 10v10h14V10"/>
+          </svg>
+        </span>
+        <span class="dato__texto">
+          <span class="dato__label">Domicilio</span>
+          <span class="dato__valor">Psje. Quilla 1835</span>
+          <span class="dato__label" style="margin-top:2px;">Lima, Perú</span>
+        </span>
+      </div>
+
+      <a class="boton-mapa" href="https://maps.app.goo.gl/xHfroF158LsJPyX56"
+         target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        Ver ubicación en Google Maps
+      </a>
+    </section>
+
+    <!-- ---------- Otros datos ---------- -->
+    <section class="bloque" aria-label="Otros datos">
+      <h2 class="bloque__titulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <circle cx="8" cy="11" r="2"/>
+          <path d="M5 16a3 3 0 0 1 6 0"/>
+          <line x1="14" y1="10" x2="19" y2="10"/>
+          <line x1="14" y1="14" x2="18" y2="14"/>
+        </svg>
+        Datos complementarios
+      </h2>
+
+      <div class="dato">
+        <span class="dato__icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+        </span>
+        <span class="dato__texto">
+          <span class="dato__label">Donador de órganos</span>
+          <span class="dato__valor">No</span>
+        </span>
+      </div>
+
+      <div class="dato">
+        <span class="dato__icono">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="3" x2="12" y2="21"/>
+            <line x1="7" y1="9" x2="17" y2="9"/>
+          </svg>
+        </span>
+        <span class="dato__texto">
+          <span class="dato__label">Religión</span>
+          <span class="dato__valor">Católica</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- ---------- Pie ---------- -->
+    <footer class="pie">
+      Información consultada mediante <strong>código QR</strong>.<br>
+      En caso de emergencia, comuníquese con el contacto registrado.
+    </footer>
+
+  </div>
+</main>
+
+</body>
+</html>
